@@ -101,8 +101,23 @@ def decrypt(data, key):
     return _unpad(out)
 
 
-def benchmark(size=10240):
-    key = b"0123456789abcdef"
+def measure_avalanche(plaintext, key, bit_index):
+    original = encrypt(plaintext, key)
+    
+    temp = bytearray(plaintext)
+    byte_idx = bit_index // 8
+    bit_idx = bit_index % 8
+    temp[byte_idx] ^= (1 << bit_idx)
+    
+    changed = encrypt(bytes(temp), key)
+    
+    diff_bits = sum(bin(x ^ y).count("1") for x, y in zip(original, changed))
+    return (diff_bits / (len(original) * 8)) * 100.0
+
+
+def benchmark(size=10240, key=None):
+    if key is None:
+        key = b"0123456789abcdef"
 
     data = bytes(range(256)) * ((size // 256) + 1)
     data = data[:size]
@@ -112,3 +127,4 @@ def benchmark(size=10240):
     elapsed = time.perf_counter() - start
 
     return size / elapsed / 1e6
+
