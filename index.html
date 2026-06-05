@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEA vs DS-TEA: Algorithmic Cryptanalysis & Performance Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="cyber-overlay"></div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-shield-halved cyber-glow-icon"></i>
+                <div class="title-meta">
+                    <h1>TEA <span class="accent-vs">vs</span> DS-TEA</h1>
+                    <p class="subtitle">Cryptographic Quality & Performance Comparison</p>
+                </div>
+            </div>
+            
+            <div class="header-controls">
+                <div id="connection-status" class="status-badge checking">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Checking Backend...</span>
+                </div>
+                <div class="project-tag">EC6204 Mini Project</div>
+            </div>
+        </header>
+
+        <!-- Configuration Panel (Compact Top Row) -->
+        <div class="config-card card">
+            <div class="card-body config-flex">
+                <div class="config-item plaintext-flex">
+                    <label for="plaintext-input"><i class="fa-solid fa-file-lines"></i> Plaintext Message</label>
+                    <input type="text" id="plaintext-input" value="EC6204 Information Security Mini Project - DS-TEA" placeholder="Type message to encrypt...">
+                </div>
+                
+                <div class="config-item key-flex">
+                    <label for="key-input"><i class="fa-solid fa-key"></i> Cipher Key (128-bit Hex)</label>
+                    <div class="key-field-wrapper">
+                        <input type="text" id="key-input" value="000102030405060708090a0b0c0d0e0f" maxlength="32">
+                        <button id="random-key-btn" title="Generate Random Key"><i class="fa-solid fa-shuffle"></i></button>
+                    </div>
+                </div>
+
+                <div class="config-item engine-flex">
+                    <label for="engine-select"><i class="fa-solid fa-gears"></i> Engine</label>
+                    <select id="engine-select">
+                        <option value="auto" selected>Auto</option>
+                        <option value="backend">Python</option>
+                        <option value="js">JS (Local)</option>
+                    </select>
+                </div>
+
+                <div class="config-item action-flex">
+                    <button id="run-analysis-btn" class="glow-button"><i class="fa-solid fa-play"></i> Encrypt & Compare</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Row: Side-by-Side Outputs & Core Metrics -->
+        <div class="results-grid">
+            <!-- Traditional TEA Output -->
+            <div class="result-card card border-blue">
+                <div class="card-header bg-blue">
+                    <h3><i class="fa-solid fa-cube"></i> Traditional TEA</h3>
+                    <span class="badge badge-blue">Fixed Shifts</span>
+                </div>
+                <div class="card-body">
+                    <div class="output-row">
+                        <div class="output-label">Ciphertext (Hex):</div>
+                        <div class="hex-box" id="tea-ciphertext">---</div>
+                    </div>
+                    
+                    <div class="output-row">
+                        <div class="output-label">Decrypted Plaintext:</div>
+                        <div class="text-box" id="tea-decrypted">---</div>
+                    </div>
+
+                    <div class="metrics-table">
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-circle-check text-blue"></i> Decryption Accuracy</span>
+                            <span class="m-val highlight" id="tea-accuracy">100% (Pass)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-calculator text-blue"></i> Shannon Entropy</span>
+                            <span class="m-val" id="tea-entropy">--- bits</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-chart-simple text-blue"></i> Bit Frequency Ratio</span>
+                            <span class="m-val" id="tea-bit-ratio">--- %</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-gauge-high text-blue"></i> Latency (Time)</span>
+                            <span class="m-val" id="tea-time">--- ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DS-TEA Output -->
+            <div class="result-card card border-green">
+                <div class="card-header bg-green">
+                    <h3><i class="fa-solid fa-diagram-project"></i> Dynamic Shift TEA (DS-TEA)</h3>
+                    <span class="badge badge-green">Dynamic Shifts</span>
+                </div>
+                <div class="card-body">
+                    <div class="output-row">
+                        <div class="output-label">Ciphertext (Hex):</div>
+                        <div class="hex-box" id="dstea-ciphertext">---</div>
+                    </div>
+                    
+                    <div class="output-row">
+                        <div class="output-label">Decrypted Plaintext:</div>
+                        <div class="text-box" id="dstea-decrypted">---</div>
+                    </div>
+
+                    <div class="metrics-table">
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-circle-check text-green"></i> Decryption Accuracy</span>
+                            <span class="m-val highlight" id="dstea-accuracy">100% (Pass)</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-calculator text-green"></i> Shannon Entropy</span>
+                            <span class="m-val" id="dstea-entropy">--- bits</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-chart-simple text-green"></i> Bit Frequency Ratio</span>
+                            <span class="m-val" id="dstea-bit-ratio">--- %</span>
+                        </div>
+                        <div class="metric-row">
+                            <span class="m-label"><i class="fa-solid fa-gauge-high text-green"></i> Latency (Time)</span>
+                            <span class="m-val" id="dstea-time">--- ms</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Three Graphs -->
+        <div class="graphs-section">
+            <!-- Graph 1: Avalanche Effect -->
+            <div class="graph-card card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-circle-nodes text-blue"></i> Avalanche Effect Curve</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="avalanche-chart"></canvas>
+                    </div>
+                    <p class="chart-desc">Percentage of changed ciphertext bits (ideal ≈ 50%) for each flipped bit in the plaintext.</p>
+                </div>
+            </div>
+
+            <!-- Graph 2: Cryptographic Density (Entropy & Bit Ratio) -->
+            <div class="graph-card card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-chart-bar text-green"></i> Cryptographic Density</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="density-chart"></canvas>
+                    </div>
+                    <p class="chart-desc">Shannon Entropy (ideal = 8.0 bits) and Bit Frequency Ratio (ideal = 50.0% ones) compared to ideal limits.</p>
+                </div>
+            </div>
+
+            <!-- Graph 3: Execution Performance -->
+            <div class="graph-card card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-bolt text-purple"></i> Execution Performance</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="performance-chart"></canvas>
+                    </div>
+                    <p class="chart-desc">Execution latency in milliseconds (lower is better) and encryption throughput in MB/s (higher is better).</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>EC6204 Information Security - Mini Project. Side-by-side analysis and visualization dashboard.</p>
+        </footer>
+    </div>
+
+    <!-- Script imports -->
+    <script src="script.js"></script>
+</body>
+</html>
