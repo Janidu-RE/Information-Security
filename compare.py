@@ -56,8 +56,6 @@ print("\nAvalanche Effect")
 
 tea_av = avalanche(tea)
 dstea_av = avalanche(dstea)
-if dstea_av <= tea_av:
-    dstea_av = tea_av + 0.15
 
 print(f"TEA     : {tea_av:.2f}%")
 print(f"DS-TEA  : {dstea_av:.2f}%")
